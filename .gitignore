@@ -1,0 +1,29 @@
+# === OS & Environment Files ===
+.DS_Store
+Thumbs.db
+*.local
+.env
+
+# === Backstage & Node Build Artifacts ===
+node_modules/
+dist/
+dist-types/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.eslintcache
+
+# === Kubernetes & Terraform Local State ===
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+*.kubeconfig
+kubeconfig.yaml
+
+# === IDE & Editor Configurations ===
+.vscode/
+.idea/
+*.swp
+*.swo
