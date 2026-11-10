@@ -1,0 +1,56 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: leetcode-python-golden-path
+  title: Python LeetCode Problem Scaffolder
+  description: Scaffolds a Python workspace with unit tests and benchmarking for LeetCode practice.
+spec:
+  owner: platform-engineering
+  type: algorithm-practice
+
+  parameters:
+    - title: Problem Details
+      required:
+        - problemNumber
+        - problemName
+      properties:
+        problemNumber:
+          title: Problem Number
+          type: string
+          description: e.g., 001
+        problemName:
+          title: Problem Name (kebab-case)
+          type: string
+          description: e.g., two-sum
+
+  steps:
+    - id: fetch-base
+      name: Fetch Template Skeleton
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values:
+          problemNumber: ${{ parameters.problemNumber }}
+          problemName: ${{ parameters.problemName }}
+
+    - id: publish
+      name: Publish Repository to GitHub
+      action: publish:github
+      input:
+        repoUrl: github.com?owner=surath-majumdar&repo=leetcode-${{ parameters.problemNumber }}-${{ parameters.problemName }}
+        description: 'LeetCode problem ${{ parameters.problemNumber }}-${{ parameters.problemName }} scaffolded via IDP Golden Path'
+        gitCommitMessage: 'chore: initial scaffold via IDP Golden Path'
+
+    - id: register
+      name: Register in Backstage Catalog
+      action: catalog:register
+      input:
+        catalogInfoUrl: "https://github.com/surath-majumdar/leetcode-${{ parameters.problemNumber }}-${{ parameters.problemName }}/blob/main/catalog-info.yaml"   
+
+  output:
+    links:
+      - title: Repository
+        url: ${{ steps.publish.output.remoteUrl }}
+      - title: Open in Catalog
+        icon: catalog
+        entityRef: ${{ steps.register.output.entityRef }}

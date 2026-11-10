@@ -1,0 +1,11 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: leetcode-${{ values.problemNumber }}-${{ values.problemName }}
+  description: Automated LeetCode practice repository
+  annotations:
+    github.com/project-slug: surath-majumdar/leetcode-${{ values.problemNumber }}-${{ values.problemName }}
+spec:
+  type: algorithm-practice
+  lifecycle: experimental
+  owner: platform-engineering
