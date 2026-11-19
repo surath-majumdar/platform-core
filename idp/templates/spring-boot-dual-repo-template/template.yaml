@@ -3,7 +3,7 @@ kind: Template
 metadata:
   name: spring-boot-dual-repo
   title: Spring Boot Microservice (Dual-Repo + Governance)
-  description: Scaffolds a standardized Spring Boot App repo and Terraform K8s Infra repo governed by centralized OPA/Rego policies.
+  description: Scaffolds a standardized Spring Boot App repo and optional Terraform K8s Infra repo governed by centralized OPA/Rego policies.
   tags:
     - java
     - spring-boot
@@ -17,36 +17,47 @@ spec:
     - title: Service & Governance Metadata
       required:
         - name
+        - repoName
         - owner
         - costCenter
-        - githubOwner
       properties:
         name:
           title: Service Name
           type: string
           description: Lowercase alphanumeric with hyphens (e.g., payment-api)
           ui:autofocus: true
+        repoName:
+          title: Repository Name
+          type: string
+          description: GitHub repository name for the application (e.g., payment-api-service)
         description:
           title: Description
           type: string
           default: Governed Spring Boot microservice
         owner:
-          title: Owner Team
+          title: Owner
           type: string
-          default: group:default/guests
-          ui:field: OwnerPicker
-          ui:options:
-            catalogFilter:
-              kind: Group
+          default: group:default/payments-team
+          enum:
+            - group:default/payments-team
+            - group:default/platform-team
+            - group:default/checkout-squad
+            - group:default/data-engineering
+          enumNames:
+            - Payments Team
+            - Platform Engineering
+            - Checkout Squad
+            - Data Engineering
         costCenter:
           title: FinOps Cost Center
           type: string
           default: CC-1001
           description: Required format CC-XXXX (enforced by centralized OPA/Rego)
-        githubOwner:
-          title: GitHub Username / Org
-          type: string
-          description: Your GitHub username where both repos and platform-governance-policies live
+        createInfraRepo:
+          title: Create Infrastructure Repository
+          type: boolean
+          default: true
+          description: Uncheck if this service will deploy into an existing shared Kubernetes namespace/infra repo.
 
   steps:
     # 1. Fetch App Skeleton into isolated ./app directory
@@ -58,14 +69,16 @@ spec:
         targetPath: ./app
         values:
           name: ${{ parameters.name }}
+          repoName: ${{ parameters.repoName }}
           description: ${{ parameters.description }}
           owner: ${{ parameters.owner }}
           costCenter: ${{ parameters.costCenter }}
-          githubOwner: ${{ parameters.githubOwner }}
+          githubOwner: surath-majumdar
 
-    # 2. Fetch Infra Skeleton into isolated ./infra directory
+    # 2. Fetch Infra Skeleton (Conditional)
     - id: fetch-infra
       name: Fetch Terraform Infra Skeleton
+      if: ${{ parameters.createInfraRepo }}
       action: fetch:template
       input:
         url: ./skeleton-infra
@@ -74,7 +87,7 @@ spec:
           name: ${{ parameters.name }}
           owner: ${{ parameters.owner }}
           costCenter: ${{ parameters.costCenter }}
-          githubOwner: ${{ parameters.githubOwner }}
+          githubOwner: surath-majumdar
 
     # 3. Publish App Repository
     - id: publish-app
@@ -83,18 +96,19 @@ spec:
       input:
         sourcePath: ./app
         description: "${{ parameters.description }} (Application Repo)"
-        repoUrl: "github.com?owner=${{ parameters.githubOwner }}&repo=${{ parameters.name }}-service"
+        repoUrl: "github.com?owner=surath-majumdar&repo=${{ parameters.repoName }}"
         defaultBranch: main
         repoVisibility: public
 
-    # 4. Publish Infra Repository
+    # 4. Publish Infra Repository (Conditional)
     - id: publish-infra
       name: Publish Infra Repository
+      if: ${{ parameters.createInfraRepo }}
       action: publish:github
       input:
         sourcePath: ./infra
         description: "Terraform K8s Infrastructure for ${{ parameters.name }}"
-        repoUrl: "github.com?owner=${{ parameters.githubOwner }}&repo=${{ parameters.name }}-infra"
+        repoUrl: "github.com?owner=surath-majumdar&repo=${{ parameters.name }}-infra"
         defaultBranch: main
         repoVisibility: public
 

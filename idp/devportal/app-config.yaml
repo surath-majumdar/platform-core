@@ -208,7 +208,11 @@ catalog:
     - type: file
       target: /Users/surath_majumdar/sur_dev_work/Platform_portfolio/platform-core/idp/templates/leetcode-python-template/template.yaml
       rules:
-        - allow: [Template]         
+        - allow: [Template]  
+    - type: file
+      target: /Users/surath_majumdar/sur_dev_work/Platform_portfolio/platform-core/idp/templates/spring-boot-dual-repo-template/template.yaml
+      rules:
+        - allow: [Template]           
 
     ## Uncomment these lines to add more example data
     # - type: url
