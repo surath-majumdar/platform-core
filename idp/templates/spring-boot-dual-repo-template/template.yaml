@@ -1,0 +1,117 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: spring-boot-dual-repo
+  title: Spring Boot Microservice (Dual-Repo + Governance)
+  description: Scaffolds a standardized Spring Boot App repo and Terraform K8s Infra repo governed by centralized OPA/Rego policies.
+  tags:
+    - java
+    - spring-boot
+    - terraform
+    - governance
+spec:
+  owner: platform-team
+  type: service
+
+  parameters:
+    - title: Service & Governance Metadata
+      required:
+        - name
+        - owner
+        - costCenter
+        - githubOwner
+      properties:
+        name:
+          title: Service Name
+          type: string
+          description: Lowercase alphanumeric with hyphens (e.g., payment-api)
+          ui:autofocus: true
+        description:
+          title: Description
+          type: string
+          default: Governed Spring Boot microservice
+        owner:
+          title: Owner Team
+          type: string
+          default: group:default/guests
+          ui:field: OwnerPicker
+          ui:options:
+            catalogFilter:
+              kind: Group
+        costCenter:
+          title: FinOps Cost Center
+          type: string
+          default: CC-1001
+          description: Required format CC-XXXX (enforced by centralized OPA/Rego)
+        githubOwner:
+          title: GitHub Username / Org
+          type: string
+          description: Your GitHub username where both repos and platform-governance-policies live
+
+  steps:
+    # 1. Fetch App Skeleton into isolated ./app directory
+    - id: fetch-app
+      name: Fetch Spring Boot App Skeleton
+      action: fetch:template
+      input:
+        url: ./skeleton-app
+        targetPath: ./app
+        values:
+          name: ${{ parameters.name }}
+          description: ${{ parameters.description }}
+          owner: ${{ parameters.owner }}
+          costCenter: ${{ parameters.costCenter }}
+          githubOwner: ${{ parameters.githubOwner }}
+
+    # 2. Fetch Infra Skeleton into isolated ./infra directory
+    - id: fetch-infra
+      name: Fetch Terraform Infra Skeleton
+      action: fetch:template
+      input:
+        url: ./skeleton-infra
+        targetPath: ./infra
+        values:
+          name: ${{ parameters.name }}
+          owner: ${{ parameters.owner }}
+          costCenter: ${{ parameters.costCenter }}
+          githubOwner: ${{ parameters.githubOwner }}
+
+    # 3. Publish App Repository
+    - id: publish-app
+      name: Publish App Repository
+      action: publish:github
+      input:
+        sourcePath: ./app
+        description: "${{ parameters.description }} (Application Repo)"
+        repoUrl: "github.com?owner=${{ parameters.githubOwner }}&repo=${{ parameters.name }}-service"
+        defaultBranch: main
+        repoVisibility: public
+
+    # 4. Publish Infra Repository
+    - id: publish-infra
+      name: Publish Infra Repository
+      action: publish:github
+      input:
+        sourcePath: ./infra
+        description: "Terraform K8s Infrastructure for ${{ parameters.name }}"
+        repoUrl: "github.com?owner=${{ parameters.githubOwner }}&repo=${{ parameters.name }}-infra"
+        defaultBranch: main
+        repoVisibility: public
+
+    # 5. Register App Component in Backstage Catalog
+    - id: register
+      name: Register in Catalog
+      action: catalog:register
+      input:
+        repoContentsUrl: ${{ steps['publish-app'].output.repoContentsUrl }}
+        catalogInfoPath: '/catalog-info.yaml'
+
+  output:
+    links:
+      - title: App Repository
+        url: ${{ steps['publish-app'].output.remoteUrl }}
+      - title: Infra Repository
+        url: ${{ steps['publish-infra'].output.remoteUrl }}
+      - title: Open in Catalog
+        icon: catalog
+        entityRef: ${{ steps['register'].output.entityRef }}
