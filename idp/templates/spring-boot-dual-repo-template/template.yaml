@@ -24,11 +24,13 @@ spec:
         name:
           title: Service Name
           type: string
+          pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
           description: Lowercase alphanumeric with hyphens (e.g., payment-api)
           ui:autofocus: true
         repoName:
           title: Repository Name
           type: string
+          pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
           description: GitHub repository name for the application (e.g., payment-api-service)
         description:
           title: Description
@@ -52,6 +54,7 @@ spec:
           title: FinOps Cost Center
           type: string
           default: CC-1001
+          pattern: '^CC-[0-9]{4}$'
           description: Required format CC-XXXX (enforced by centralized OPA/Rego)
         createInfraRepo:
           title: Create Infrastructure Repository
@@ -88,6 +91,17 @@ spec:
           owner: ${{ parameters.owner }}
           costCenter: ${{ parameters.costCenter }}
           githubOwner: surath-majumdar
+
+    # 2.5 Day-0 Pre-Publish Governance Gate (Aborts before GitHub repos are created)
+    - id: verify-app-governance
+      name: Verify App Policies (Centralized OPA/Rego)
+      action: governance:conftest:verify
+      input:
+        targetPath: ./app
+        files:
+          - Dockerfile
+          - catalog-info.yaml
+        policyRepo: "git::https://github.com/surath-majumdar/platform-governance-policies.git//policies/app"      
 
     # 3. Publish App Repository
     - id: publish-app

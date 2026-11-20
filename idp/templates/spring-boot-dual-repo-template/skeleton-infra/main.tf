@@ -1,90 +1,12 @@
-terraform {
-  required_providers {
-    kubernetes = {
-      source  = "hashicorp/kubernetes"
-      version = "~> 2.30"
-    }
-  }
-}
+module "microservice_runtime" {
+  # Local module for self-contained demo; in enterprise, pin to a central Git module:
+  # source = "git::https://github.com/${{ values.githubOwner }}/platform-terraform-modules.git//k8s-microservice?ref=v1.0.0"
+  source = "./modules/k8s-microservice"
 
-provider "kubernetes" {
-  config_path    = "~/.kube/config"
-  config_context = "orbstack"
-}
-
-variable "cost_center" {
-  type    = string
-  default = "${{ values.costCenter }}"
-}
-
-variable "image_tag" {
-  type    = string
-  default = "1.0.0"
-}
-
-resource "kubernetes_namespace_v1" "app_ns" {
-  metadata {
-    name = "${{ values.name }}"
-    labels = {
-      "app"         = "${{ values.name }}"
-      "cost-center" = var.cost_center
-      "managed-by"  = "terraform"
-    }
-  }
-}
-
-resource "kubernetes_deployment_v1" "app" {
-  metadata {
-    name      = "${{ values.name }}"
-    namespace = kubernetes_namespace_v1.app_ns.metadata[0].name
-    labels = {
-      "app"         = "${{ values.name }}"
-      "cost-center" = var.cost_center
-    }
-  }
-
-  spec {
-    replicas = 1
-    selector {
-      match_labels = {
-        app = "${{ values.name }}"
-      }
-    }
-    template {
-      metadata {
-        labels = {
-          app           = "${{ values.name }}"
-          "cost-center" = var.cost_center
-        }
-      }
-      spec {
-        container {
-          name              = "${{ values.name }}"
-          image             = "${{ values.name }}:${var.image_tag}"
-          image_pull_policy = "IfNotPresent"
-          port {
-            container_port = 8080
-          }
-        }
-      }
-    }
-  }
-}
-
-resource "kubernetes_service_v1" "app_svc" {
-  metadata {
-    name      = "${{ values.name }}-svc"
-    namespace = kubernetes_namespace_v1.app_ns.metadata[0].name
-  }
-  spec {
-    selector = {
-      app = "${{ values.name }}"
-    }
-    type = "NodePort"
-    port {
-      port        = 8080
-      target_port = 8080
-      node_port   = 30080
-    }
-  }
+  service_name = var.service_name
+  environment  = var.environment
+  cost_center  = var.cost_center
+  image_tag    = var.image_tag
+  replicas     = var.replicas
+  node_port    = var.node_port
 }

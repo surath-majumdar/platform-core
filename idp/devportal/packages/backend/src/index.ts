@@ -69,4 +69,7 @@ backend.add(import('@backstage/plugin-signals-backend'));
 // mcp actions plugin
 backend.add(import('@backstage/plugin-mcp-actions-backend'));
 
+//importing the conftest action plugin for OPA/Rego policy enforcement
+backend.add(import('./extensions/conftestAction'));
+
 backend.start();

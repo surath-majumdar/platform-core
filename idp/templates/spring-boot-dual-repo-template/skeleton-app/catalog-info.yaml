@@ -5,7 +5,7 @@ metadata:
   description: ${{ values.description }}
   annotations:
     github.com/project-slug: ${{ values.githubOwner }}/${{ values.repoName }}
-    finops/cost-center: ${{ values.costCenter }}
+    finops/cost-center: "${{ values.costCenter }}"
     backstage.io/techdocs-ref: dir:.
 spec:
   type: service
