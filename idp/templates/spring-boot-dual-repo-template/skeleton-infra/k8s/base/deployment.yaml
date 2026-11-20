@@ -41,7 +41,7 @@ spec:
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
-      volumeMounts:
+          volumeMounts:
             - name: tmp
               mountPath: /tmp
       volumes:
