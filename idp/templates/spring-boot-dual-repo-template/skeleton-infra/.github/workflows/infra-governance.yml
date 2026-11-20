@@ -18,11 +18,14 @@ jobs:
           terraform_version: 1.9.8
           terraform_wrapper: false
 
-      - name: Install Conftest
+      - name: Install Conftest (ARM64, no sudo)
         run: |
-          wget -q https://github.com/open-policy-agent/conftest/releases/download/v0.56.0/conftest_0.56.0_Linux_x86_64.tar.gz
-          tar xzf conftest_0.56.0_Linux_x86_64.tar.gz
-          sudo mv conftest /usr/local/bin/
+            if ! command -v conftest >/dev/null 2>&1; then
+                mkdir -p "$HOME/.local/bin"
+                curl -sSL https://github.com/open-policy-agent/conftest/releases/download/v0.56.0/conftest_0.56.0_Linux_arm64.tar.gz \
+                | tar -xz -C "$HOME/.local/bin" conftest
+                echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+            fi
 
       - name: Terraform Format & Validate
         run: |
