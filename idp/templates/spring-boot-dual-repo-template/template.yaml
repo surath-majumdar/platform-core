@@ -3,12 +3,13 @@ kind: Template
 metadata:
   name: spring-boot-dual-repo
   title: Spring Boot Microservice (Dual-Repo + Governance)
-  description: Scaffolds a standardized Spring Boot App repo and optional Terraform K8s Infra repo governed by centralized OPA/Rego policies.
+  description: Scaffolds a standardized Spring Boot App repo and optional K8s/Terraform Infra repo governed by centralized OPA/Rego policies and auto-registered in Argo CD.
   tags:
     - java
     - spring-boot
     - terraform
     - governance
+    - argocd
 spec:
   owner: platform-team
   type: service
@@ -57,7 +58,7 @@ spec:
           pattern: '^CC-[0-9]{4}$'
           description: Required format CC-XXXX (enforced by centralized OPA/Rego)
         createInfraRepo:
-          title: Create Infrastructure Repository
+          title: Create Infrastructure Repository & Register in Argo CD
           type: boolean
           default: true
           description: Uncheck if this service will deploy into an existing shared Kubernetes namespace/infra repo.
@@ -70,27 +71,31 @@ spec:
       input:
         url: ./skeleton-app
         targetPath: ./app
+        copyWithoutTemplating:
+          - .github/workflows/*
         values:
           name: ${{ parameters.name }}
           repoName: ${{ parameters.repoName }}
           description: ${{ parameters.description }}
           owner: ${{ parameters.owner }}
           costCenter: ${{ parameters.costCenter }}
-          githubOwner: surath-majumdar
+          githubOwner: smtech-io
 
     # 2. Fetch Infra Skeleton (Conditional)
     - id: fetch-infra
-      name: Fetch Terraform Infra Skeleton
+      name: Fetch Infrastructure Skeleton
       if: ${{ parameters.createInfraRepo }}
       action: fetch:template
       input:
         url: ./skeleton-infra
         targetPath: ./infra
+        copyWithoutTemplating:
+          - .github/workflows/*
         values:
           name: ${{ parameters.name }}
           owner: ${{ parameters.owner }}
           costCenter: ${{ parameters.costCenter }}
-          githubOwner: surath-majumdar
+          githubOwner: smtech-io
 
     # 2.5 Day-0 Pre-Publish Governance Gate (Aborts before GitHub repos are created)
     - id: verify-app-governance
@@ -101,32 +106,61 @@ spec:
         files:
           - Dockerfile
           - catalog-info.yaml
-        policyRepo: "git::https://github.com/surath-majumdar/platform-governance-policies.git//policies/app"      
+        policyRepo: "git::https://github.com/surath-majumdar/platform-governance-policies.git//policies/app"
 
-    # 3. Publish App Repository
+    # 3. Publish App Repository to smtech-io
     - id: publish-app
       name: Publish App Repository
       action: publish:github
       input:
         sourcePath: ./app
         description: "${{ parameters.description }} (Application Repo)"
-        repoUrl: "github.com?owner=surath-majumdar&repo=${{ parameters.repoName }}"
+        repoUrl: "github.com?owner=smtech-io&repo=${{ parameters.repoName }}"
         defaultBranch: main
         repoVisibility: private
         requiredApprovingReviewCount: 0
 
-    # 4. Publish Infra Repository (Conditional)
+    # 4. Publish Infra Repository to smtech-io (Conditional)
     - id: publish-infra
       name: Publish Infra Repository
       if: ${{ parameters.createInfraRepo }}
       action: publish:github
       input:
         sourcePath: ./infra
-        description: "Terraform K8s Infrastructure for ${{ parameters.name }}"
-        repoUrl: "github.com?owner=surath-majumdar&repo=${{ parameters.name }}-infra"
+        description: "K8s & Terraform Infrastructure for ${{ parameters.name }}"
+        repoUrl: "github.com?owner=smtech-io&repo=${{ parameters.name }}-infra"
         defaultBranch: main
         repoVisibility: private
         requiredApprovingReviewCount: 0
+
+    # 4.5 Render Argo CD Application Manifest (Conditional)
+    - id: fetch-argocd-app
+      name: Render Argo CD Application Manifest
+      if: ${{ parameters.createInfraRepo }}
+      action: fetch:template
+      input:
+        url: ./skeleton-argocd
+        targetPath: ./argocd-manifest
+        values:
+          name: ${{ parameters.name }}
+          infraRepoUrl: "https://github.com/smtech-io/${{ parameters.name }}-infra.git"
+
+    # 4.6 Open PR in platform-core to Register Service with Argo CD App-of-Apps
+    - id: register-argocd-app
+      name: Register Service in platform-core (Argo CD)
+      if: ${{ parameters.createInfraRepo }}
+      action: publish:github:pull-request
+      input:
+        # Update owner to smtech-io if platform-core lives in the org instead of your personal account
+        repoUrl: "github.com?owner=surath-majumdar&repo=platform-core"
+        branchName: "argocd/register-${{ parameters.name }}"
+        title: "feat(argocd): register ${{ parameters.name }} application"
+        description: |
+          Automated GitOps registration from Backstage `spring-boot-dual-repo`.
+          Merging this PR triggers `platform-root-app` to sync `${{ parameters.name }}` into OrbStack Kubernetes.
+        sourcePath: ./argocd-manifest
+        targetPath: argocd/apps
+        targetBranchName: main
 
     # 5. Register App Component in Backstage Catalog
     - id: register
@@ -136,12 +170,17 @@ spec:
         repoContentsUrl: ${{ steps['publish-app'].output.repoContentsUrl }}
         catalogInfoPath: '/catalog-info.yaml'
 
+
+
   output:
     links:
       - title: App Repository
         url: ${{ steps['publish-app'].output.remoteUrl }}
       - title: Infra Repository
         url: ${{ steps['publish-infra'].output.remoteUrl }}
+      - title: Argo CD Registration PR
+        icon: github
+        url: ${{ steps['register-argocd-app'].output.remoteUrl }}
       - title: Open in Catalog
         icon: catalog
         entityRef: ${{ steps['register'].output.entityRef }}

@@ -1,0 +1,61 @@
+name: App CI & OPA Governance Gate
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  id-token: write   # Required for Vault OIDC JWT exchange
+  contents: read
+
+jobs:
+  governance-and-build:
+    runs-on: orbstack-runner
+    steps:
+      - name: Checkout App Repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Vault via OIDC & Fetch GitHub App Creds
+        id: vault
+        uses: hashicorp/vault-action@v4
+        with:
+          url: http://vault.vault.svc.cluster.local:8200
+          method: jwt
+          path: jwt
+          role: github-governance-reader
+          exportEnv: false
+          secrets: |
+            secret/data/platform/github-gov-app app_id | GOV_APP_ID ;
+            secret/data/platform/github-gov-app private_key | GOV_APP_PRIVATE_KEY
+
+      - name: Mint Short-Lived GitHub App Token for Governance Policies
+        id: gov-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ steps.vault.outputs.GOV_APP_ID }}
+          private-key: ${{ steps.vault.outputs.GOV_APP_PRIVATE_KEY }}
+          owner: surath-majumdar
+          repositories: platform-governance-policies
+
+      - name: Checkout Private Governance Policies
+        uses: actions/checkout@v4
+        with:
+          repository: surath-majumdar/platform-governance-policies
+          token: ${{ steps.gov-token.outputs.token }}
+          path: .governance-policies
+
+      - name: Run Centralized OPA/Conftest App Gate
+        run: |
+          conftest test Dockerfile catalog-info.yaml \
+            --policy .governance-policies/policies/app
+
+      - name: Build & Test Spring Boot Application
+        run: |
+          if [ -f "./mvnw" ]; then
+            chmod +x ./mvnw && ./mvnw test -B
+          else
+            echo "No Maven wrapper found; skipping build step."
+          fi
+{% endraw %}
