@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-POLICY_REPO="git::https://github.com/${{ values.githubOwner }}/platform-governance-policies.git//policies/app"
+POLICY_REPO="git::https://github.com/surath-majumdar/platform-governance-policies.git//policies/app"
 IMAGE_TAG="${1:-1.0.0}"
 
 echo "1. Running Centralized App Security & Repo Standardization Front-Gate (OPA/Conftest)..."

@@ -3,7 +3,7 @@ set -euo pipefail
 
 ENV="${1:-dev}"
 TFVARS="environments/${ENV}.tfvars"
-POLICY_REPO="git::https://github.com/${{ values.githubOwner }}/platform-governance-policies.git//policies/infra"
+POLICY_REPO="git::https://github.com/surath-majumdar/platform-governance-policies.git//policies/infra"
 
 if [[ ! -f "$TFVARS" ]]; then
   echo "Error: Environment file '$TFVARS' not found."
