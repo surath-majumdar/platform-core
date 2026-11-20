@@ -112,7 +112,8 @@ spec:
         description: "${{ parameters.description }} (Application Repo)"
         repoUrl: "github.com?owner=surath-majumdar&repo=${{ parameters.repoName }}"
         defaultBranch: main
-        repoVisibility: public
+        repoVisibility: private
+        requiredApprovingReviewCount: 0
 
     # 4. Publish Infra Repository (Conditional)
     - id: publish-infra
@@ -124,7 +125,8 @@ spec:
         description: "Terraform K8s Infrastructure for ${{ parameters.name }}"
         repoUrl: "github.com?owner=surath-majumdar&repo=${{ parameters.name }}-infra"
         defaultBranch: main
-        repoVisibility: public
+        repoVisibility: private
+        requiredApprovingReviewCount: 0
 
     # 5. Register App Component in Backstage Catalog
     - id: register
