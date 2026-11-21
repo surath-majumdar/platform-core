@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "hardcoded-password"
+description = "Detect hardcoded passwords in source code and config files"
+regex = '''(?i)(password|passwd|pwd)\s*[:=]\s*["']([^"'\s]{6,})["']'''
+secretGroup = 2
+keywords = ["password", "passwd", "pwd"]
