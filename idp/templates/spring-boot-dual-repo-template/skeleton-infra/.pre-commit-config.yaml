@@ -1,0 +1,21 @@
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-yaml
+        args: ['--allow-multiple-documents']
+      - id: check-merge-conflict
+
+  - repo: local
+    hooks:
+      - id: trivy-iac
+        name: Trivy K8s & Terraform Misconfig Scan
+        entry: trivy config --exit-code 1 --severity HIGH,CRITICAL .
+        language: system
+        types_or: [yaml, terraform]
+        pass_filenames: false
