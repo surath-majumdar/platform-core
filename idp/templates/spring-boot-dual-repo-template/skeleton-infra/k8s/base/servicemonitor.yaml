@@ -1,0 +1,16 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: ${{ values.name }}-monitor
+  namespace: ${{ values.name }}
+  labels:
+    app: ${{ values.name }}
+    cost-center: ${{ values.costCenter }}
+spec:
+  selector:
+    matchLabels:
+      app: ${{ values.name }}
+  endpoints:
+    - port: http
+      path: /actuator/prometheus
+      interval: 15s
