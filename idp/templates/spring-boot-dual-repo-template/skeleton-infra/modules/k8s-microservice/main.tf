@@ -63,11 +63,40 @@ resource "kubernetes_service_v1" "app_svc" {
     }
 
     port {
-      port        = 8080
-      target_port = 8080
-      node_port   = var.node_port
-    }
+  name        = "http"
+  port        = 8080
+  target_port = 8080
+  # Omit node_port so Kubernetes auto-assigns a free port for each new service
+}
 
     type = "NodePort"
+  }
+}
+resource "kubernetes_manifest" "app_service_monitor" {
+  manifest = {
+    apiVersion = "monitoring.coreos.com/v1"
+    kind       = "ServiceMonitor"
+    metadata = {
+      name      = "${kubernetes_service_v1.app_svc.metadata[0].labels["app"]}-monitor"
+      namespace = kubernetes_namespace_v1.app_ns.metadata[0].name
+      labels = {
+        app           = kubernetes_service_v1.app_svc.metadata[0].labels["app"]
+        "cost-center" = kubernetes_service_v1.app_svc.metadata[0].labels["cost-center"]
+      }
+    }
+    spec = {
+      selector = {
+        matchLabels = {
+          app = kubernetes_service_v1.app_svc.metadata[0].labels["app"]
+        }
+      }
+      endpoints = [
+        {
+          port     = "http"
+          path     = "/actuator/prometheus"
+          interval = "15s"
+        }
+      ]
+    }
   }
 }
