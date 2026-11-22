@@ -75,7 +75,7 @@ jobs:
       - name: Run Centralized OPA/Conftest App Gate
         run: |
           conftest test Dockerfile catalog-info.yaml \
-            --policy .governance-policies/policies/app
+            --update git::https://github.com/surath-majumdar/platform-governance-policies.git//policies/app
 
       - name: Build & Test Spring Boot Application
         run: |

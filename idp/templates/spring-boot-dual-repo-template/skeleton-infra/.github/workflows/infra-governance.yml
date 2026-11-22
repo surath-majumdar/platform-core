@@ -65,7 +65,7 @@ jobs:
       - name: Run Centralized FinOps Policies (OPA/Conftest)
         run: |
           conftest test tfplan.json \
-            --update git::https://github.com/${{ values.githubOwner }}/platform-governance-policies.git//policies/infra
+            --update git::https://github.com/surath-majumdar/platform-governance-policies.git//policies/infra
 
       - name: Apply Infrastructure to OrbStack Kubernetes
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
