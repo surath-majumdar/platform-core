@@ -37,9 +37,9 @@ resource "kubernetes_deployment_v1" "app_deploy" {
 
       spec {
         container {
-          name              = var.service_name
-          image             = "${var.service_name}:${var.image_tag}"
-          image_pull_policy = "IfNotPresent"
+            name              = var.service_name
+            image             = "ghcr.io/smtech-io/${var.service_name}:${var.image_tag}"
+            image_pull_policy = "Always"
 
           port {
             container_port = 8080
