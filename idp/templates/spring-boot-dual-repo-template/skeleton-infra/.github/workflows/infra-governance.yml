@@ -68,8 +68,8 @@ jobs:
             --update git::https://github.com/${{ values.githubOwner }}/platform-governance-policies.git//policies/infra
 
       - name: Apply Infrastructure to OrbStack Kubernetes
-        if: {% raw %}github.ref == 'refs/heads/main' && github.event_name == 'push'{% endraw %}
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         run: |
           terraform apply -auto-approve tfplan.binary
           echo "### Deployment Outputs" >> $GITHUB_STEP_SUMMARY
-          terraform output >> $GITHUB_STEP_SUMMARY      
+          terraform output >> $GITHUB_STEP_SUMMARY   
