@@ -24,7 +24,7 @@ variable "cost_center" {
 variable "image_tag" {
   description = "Immutable Docker image tag to deploy"
   type        = string
-  default     = "1.0.0"
+  default     = "latest"
 }
 
 variable "replicas" {
