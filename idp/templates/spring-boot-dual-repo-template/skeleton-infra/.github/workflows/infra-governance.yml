@@ -49,15 +49,12 @@ jobs:
           terraform init -backend=false
           terraform validate
 
-      - name: Start Ephemeral K8s Cluster (kind) for Plan Generation
-        uses: helm/kind-action@v1
 
       - name: Generate Terraform Plan (dev)
         run: |
           terraform init -input=false
           terraform plan \
             -var-file="environments/dev.tfvars" \
-            -var="kube_context=kind-kind" \
             -out=tfplan.binary \
             -input=false
           terraform show -json tfplan.binary > tfplan.json
