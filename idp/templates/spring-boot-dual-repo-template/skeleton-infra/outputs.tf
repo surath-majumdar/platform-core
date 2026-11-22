@@ -5,5 +5,5 @@ output "namespace" {
 
 output "service_endpoint" {
   description = "Local OrbStack endpoint"
-  value       = "http://localhost:${var.node_port}/api/hello"
+  value       = "http://localhost:${module.microservice_runtime.node_port}/api/hello"
 }
