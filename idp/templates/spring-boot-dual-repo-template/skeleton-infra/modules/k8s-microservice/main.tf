@@ -15,7 +15,7 @@ resource "kubernetes_namespace_v1" "app_ns" {
 }
 
 resource "kubernetes_deployment_v1" "app_deploy" {
-    depends_on = [kubernetes_manifest.ghcr_pull_secret]
+  depends_on = [kubernetes_manifest.ghcr_pull_secret]
   metadata {
     name      = var.service_name
     namespace = kubernetes_namespace_v1.app_ns.metadata[0].name
@@ -50,8 +50,8 @@ resource "kubernetes_deployment_v1" "app_deploy" {
           }
         }
       }
-     
-     
+
+
 
     }
   }
