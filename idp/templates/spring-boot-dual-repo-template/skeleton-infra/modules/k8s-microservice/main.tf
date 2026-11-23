@@ -15,6 +15,7 @@ resource "kubernetes_namespace_v1" "app_ns" {
 }
 
 resource "kubernetes_deployment_v1" "app_deploy" {
+    depends_on = [kubernetes_manifest.ghcr_pull_secret]
   metadata {
     name      = var.service_name
     namespace = kubernetes_namespace_v1.app_ns.metadata[0].name
@@ -36,6 +37,9 @@ resource "kubernetes_deployment_v1" "app_deploy" {
       }
 
       spec {
+        image_pull_secrets {
+          name = "ghcr-pull-secret"
+        }
         container {
           name              = var.service_name
           image             = "ghcr.io/smtech-io/${var.service_name}:${var.image_tag}"
@@ -46,6 +50,9 @@ resource "kubernetes_deployment_v1" "app_deploy" {
           }
         }
       }
+     
+     
+
     }
   }
 }
@@ -95,6 +102,43 @@ resource "kubernetes_manifest" "app_service_monitor" {
           port     = "http"
           path     = "/actuator/prometheus"
           interval = "15s"
+        }
+      ]
+    }
+  }
+}
+
+resource "kubernetes_manifest" "ghcr_pull_secret" {
+  manifest = {
+    apiVersion = "external-secrets.io/v1"
+    kind       = "ExternalSecret"
+    metadata = {
+      name      = "ghcr-pull-secret"
+      namespace = kubernetes_namespace_v1.app_ns.metadata[0].name
+    }
+    spec = {
+      refreshInterval = "1h"
+      secretStoreRef = {
+        name = "vault-backend"
+        kind = "ClusterSecretStore"
+      }
+      target = {
+        name           = "ghcr-pull-secret"
+        creationPolicy = "Owner"
+        template = {
+          type = "kubernetes.io/dockerconfigjson"
+          data = {
+            ".dockerconfigjson" = "{{ .dockerconfigjson }}"
+          }
+        }
+      }
+      data = [
+        {
+          secretKey = "dockerconfigjson"
+          remoteRef = {
+            key      = "workloads/ghcr"
+            property = "dockerconfigjson"
+          }
         }
       ]
     }
