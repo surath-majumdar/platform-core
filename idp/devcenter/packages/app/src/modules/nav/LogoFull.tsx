@@ -21,7 +21,7 @@ export const LogoFull = () => {
   return (
     <svg width="200" height="30" viewBox="0 0 200 30" xmlns="http://www.w3.org/2000/svg">
       <text x="0" y="24" className={classes.text}>
-         DevPortal <tspan className={classes.accent}>- IDP</tspan>
+         DevCenter <tspan className={classes.accent}>- IDP</tspan>
       </text>
     </svg>
   );
