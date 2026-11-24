@@ -82,14 +82,22 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Build & Test Spring Boot Application
+      - name: Build & Package Spring Boot Application
         run: |
           if [ -f "./mvnw" ]; then
-            chmod +x ./mvnw && ./mvnw test -B
+            chmod +x ./mvnw && ./mvnw package -B
           else
             echo "No Maven wrapper found; skipping build step."
           fi
- 
+
+      - name: Upload Built JAR Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-jar
+          path: target/*.jar
+          if-no-files-found: error
+          retention-days: 1
+    
 
   publish-image:
     needs:   governance-and-build
@@ -101,6 +109,12 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+
+      - name: Download Built JAR Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: app-jar
+          path: target  
 
       - name: Derive Service Name for GHCR
         id: meta
@@ -126,8 +140,6 @@ jobs:
           context: .
           platforms: linux/arm64
           push: true
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
           tags: |
             ghcr.io/smtech-io/${{ steps.meta.outputs.service_name }}:latest
             ghcr.io/smtech-io/${{ steps.meta.outputs.service_name }}:${{ github.sha }}
