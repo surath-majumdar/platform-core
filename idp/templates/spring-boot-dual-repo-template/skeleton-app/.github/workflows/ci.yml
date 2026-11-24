@@ -135,9 +135,7 @@ jobs:
           REPO_NAME: ${{ github.event.repository.name }}
         run: |
           SERVICE_NAME="${REPO_NAME%-app}"
-          if kubectl get deployment "${SERVICE_NAME}" -n "${SERVICE_NAME}-dev" >/dev/null 2>&1; then
-            kubectl rollout restart deployment/"${SERVICE_NAME}" -n "${SERVICE_NAME}-dev"
-            kubectl rollout status deployment/"${SERVICE_NAME}" -n "${SERVICE_NAME}-dev" --timeout=120s
-          else
-            echo "Deployment ${SERVICE_NAME} not provisioned yet; skipping rollout."
-          fi
+          which kubectl || echo "kubectl NOT FOUND in PATH"
+          kubectl get deployment "${SERVICE_NAME}" -n "${SERVICE_NAME}-dev"
+          kubectl rollout restart deployment/"${SERVICE_NAME}" -n "${SERVICE_NAME}-dev"
+          kubectl rollout status deployment/"${SERVICE_NAME}" -n "${SERVICE_NAME}-dev" --timeout=120s
