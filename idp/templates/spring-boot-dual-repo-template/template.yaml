@@ -73,6 +73,8 @@ spec:
         targetPath: ./app
         copyWithoutTemplating:
           - .github/workflows/*
+          - mvnw
+          - .mvn/**
         values:
           name: ${{ parameters.name }}
           repoName: ${{ parameters.repoName }}
