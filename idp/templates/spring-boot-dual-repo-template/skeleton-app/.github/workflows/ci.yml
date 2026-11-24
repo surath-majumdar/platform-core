@@ -131,10 +131,13 @@ jobs:
     runs-on: orbstack-runner
     steps:
       - name: Trigger Kubernetes Rollout
+        env:
+          REPO_NAME: ${{ github.event.repository.name }}
         run: |
-          if kubectl get deployment ${{ values.name }} -n ${{ values.name }}-dev >/dev/null 2>&1; then
-            kubectl rollout restart deployment/${{ values.name }} -n ${{ values.name }}-dev
-            kubectl rollout status deployment/${{ values.name }} -n ${{ values.name }}-dev --timeout=120s
+          SERVICE_NAME="${REPO_NAME%-app}"
+          if kubectl get deployment "${SERVICE_NAME}" -n "${SERVICE_NAME}-dev" >/dev/null 2>&1; then
+            kubectl rollout restart deployment/"${SERVICE_NAME}" -n "${SERVICE_NAME}-dev"
+            kubectl rollout status deployment/"${SERVICE_NAME}" -n "${SERVICE_NAME}-dev" --timeout=120s
           else
-            echo "Deployment ${{ values.name }} not provisioned yet; skipping rollout."
-          fi            
+            echo "Deployment ${SERVICE_NAME} not provisioned yet; skipping rollout."
+          fi
