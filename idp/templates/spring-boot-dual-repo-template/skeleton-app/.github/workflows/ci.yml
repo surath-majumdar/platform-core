@@ -124,3 +124,17 @@ jobs:
           tags: |
             ghcr.io/smtech-io/${{ steps.meta.outputs.service_name }}:latest
             ghcr.io/smtech-io/${{ steps.meta.outputs.service_name }}:${{ github.sha }}
+
+  deploy-dev:
+    name: Rollout to Dev Cluster
+    needs: [publish-image]
+    runs-on: orbstack-runner
+    steps:
+      - name: Trigger Kubernetes Rollout
+        run: |
+          if kubectl get deployment ${{ values.name }} -n ${{ values.name }}-dev >/dev/null 2>&1; then
+            kubectl rollout restart deployment/${{ values.name }} -n ${{ values.name }}-dev
+            kubectl rollout status deployment/${{ values.name }} -n ${{ values.name }}-dev --timeout=120s
+          else
+            echo "Deployment ${{ values.name }} not provisioned yet; skipping rollout."
+          fi            
