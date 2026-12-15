@@ -95,7 +95,7 @@ app:
               height: 4
 
 organization:
-  name: My Company
+  name: SMTech-io
 
 backend:
   # Used for enabling authentication, secret is shared by all backend plugins
@@ -204,15 +204,17 @@ catalog:
       rules:
         - allow: [User, Group]
 
-    # Add your new LeetCode template location:
-    - type: file
-      target: /Users/surath_majumdar/sur_dev_work/Platform_portfolio/platform-core/idp/templates/leetcode-python-template/template.yaml
+    # Software Templates: loaded from GitHub main (governed - only reviewed, merged templates).
+    # For template development, start with ./start-backend.sh local to load them from
+    # the local folder instead (see app-config.templates-local.yaml).
+    - type: url
+      target: https://github.com/surath-majumdar/platform-core/blob/main/idp/templates/leetcode-python-template/template.yaml
       rules:
-        - allow: [Template]  
-    - type: file
-      target: /Users/surath_majumdar/sur_dev_work/Platform_portfolio/platform-core/idp/templates/spring-boot-dual-repo-template/template.yaml
+        - allow: [Template]
+    - type: url
+      target: https://github.com/surath-majumdar/platform-core/blob/main/idp/templates/spring-boot-dual-repo-template/template.yaml
       rules:
-        - allow: [Template]           
+        - allow: [Template]
 
     ## Uncomment these lines to add more example data
     # - type: url
