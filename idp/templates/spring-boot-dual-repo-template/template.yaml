@@ -121,7 +121,11 @@ spec:
         repoUrl: "github.com?owner=smtech-io&repo=${{ parameters.repoName }}"
         defaultBranch: main
         repoVisibility: private
-        requiredApprovingReviewCount: 0
+        # Lab (GitHub Free): branch protection is unavailable for private repos, so it is off.
+        # Enterprise (GitHub Team/Enterprise): set protectDefaultBranch: true,
+        # requiredApprovingReviewCount: 1 and requireBranchesToBeUpToDate: true, and make the
+        # CI governance job a required status check, so changes merge only via approved PRs.
+        protectDefaultBranch: false
 
     # 4. Publish Infra Repository to smtech-io (Conditional)
     - id: publish-infra
@@ -134,7 +138,11 @@ spec:
         repoUrl: "github.com?owner=smtech-io&repo=${{ parameters.name }}-infra"
         defaultBranch: main
         repoVisibility: private
-        requiredApprovingReviewCount: 0
+        # Lab (GitHub Free): branch protection is unavailable for private repos, so it is off.
+        # Enterprise (GitHub Team/Enterprise): set protectDefaultBranch: true,
+        # requiredApprovingReviewCount: 1 and requireBranchesToBeUpToDate: true, and make the
+        # CI governance job a required status check, so changes merge only via approved PRs.
+        protectDefaultBranch: false
 
     # 4.5 Render Argo CD Application Manifest (Conditional)
     - id: fetch-argocd-app
