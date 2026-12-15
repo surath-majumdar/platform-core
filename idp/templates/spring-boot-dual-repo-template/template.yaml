@@ -75,6 +75,7 @@ spec:
           - .github/workflows/*
           - mvnw
           - .mvn/**
+          - scripts/**
         values:
           name: ${{ parameters.name }}
           repoName: ${{ parameters.repoName }}

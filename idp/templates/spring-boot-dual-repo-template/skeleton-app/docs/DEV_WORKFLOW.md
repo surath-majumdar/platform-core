@@ -15,9 +15,9 @@ Run the service natively on your laptop rather than pushing to Git for every cod
 - JDK 21 installed locally (`java -version`)
 - `pre-commit` and `trivy` installed locally for shift-left checks
 
-### Run with Hot Reload
+### Step 1: Run with Hot Reload
 ```bash
-make dev
+make run-dev
 ```
 - Starts locally on `http://localhost:8080`.
 - Local endpoints:
@@ -26,11 +26,22 @@ make dev
   - `http://localhost:8080/actuator/prometheus`
 - Powered by **Spring Boot DevTools**: saving changes in your IDE (or running `./mvnw compile`) reloads the application in **1–3 seconds**.
 - DevTools is marked `<optional>true</optional>` in `pom.xml` and is automatically excluded from production Docker images.
+- Add or change an endpoint, then check it manually in the browser or with `curl`.
 
-### Run Unit Tests Locally
+### Step 2: Generate Baseline Tests for New Endpoints
 ```bash
-make test
+make gen-test
 ```
+- The platform script `scripts/gen-endpoint-tests.sh` scans `src/main/java` for `@GetMapping` endpoints.
+- For every endpoint **without** a test, it creates `src/test/java/.../<Name>EndpointTest.java` (e.g. `/api/hi` → `HiEndpointTest`) with baseline checks: HTTP 200 + JSON, and governance fields `service`, `costCenter` (`CC-XXXX`), `status`.
+- **Existing tests are never deleted or overwritten.** Once generated, the test is yours: add business assertions yourself or with Copilot / Claude (rules in `.github/copilot-instructions.md`).
+- Endpoints with path variables (e.g. `/users/{id}`) are skipped and need hand-written tests.
+
+### Step 3: Run All Tests
+```bash
+make run-test
+```
+- Runs every test in `src/test` (existing + newly generated) and prints a pass/fail tree per test.
 
 ---
 
@@ -45,6 +56,7 @@ make verify-local
 This executes:
 - **Gitleaks** (secret detection)
 - **Trivy** (`Dockerfile` HIGH/CRITICAL misconfiguration scan)
+- **Endpoint test gate** (`scripts/gen-endpoint-tests.sh --check`): fails if any GET endpoint has no test
 - **Maven Test Suite** (`./mvnw test -B`)
 
 ---
@@ -63,7 +75,7 @@ GitHub Actions executes the delivery pipeline:
 
 | Stage | Runner | What Happens |
 |---|---|---|
-| **1. Governance & Build** | `orbstack-runner` | Authenticates to HashiCorp Vault via OIDC, mints a short-lived GitHub App token, runs Gitleaks, pulls centralized OPA/Rego policies (`platform-governance-policies`) via Conftest, sets up JDK 21, and runs Maven tests. |
+| **1. Governance & Build** | `orbstack-runner` | Authenticates to HashiCorp Vault via OIDC, mints a short-lived GitHub App token, runs Gitleaks, pulls centralized OPA/Rego policies (`platform-governance-policies`) via Conftest, checks every endpoint has a test, sets up JDK 21, and runs Maven tests. |
 | **2. Publish Image** | `ubuntu-latest` | Compiles natively (`--platform=$BUILDPLATFORM`), builds a hardened non-root `linux/arm64` runtime image with GHA layer caching, and pushes `:latest` and `:<git-sha>` to private GHCR. |
 | **3. Rollout to Dev** | `orbstack-runner` | Triggers `kubectl rollout restart` in `<service>-dev`. External Secrets Operator syncs the private GHCR pull secret from Vault, Kubernetes pulls the new image, and Prometheus auto-discovers metrics via `ServiceMonitor`. |
 

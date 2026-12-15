@@ -82,6 +82,9 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
+      - name: Governance Gate - every endpoint must have a test
+        run: bash scripts/gen-endpoint-tests.sh --check
+
       - name: Build & Package Spring Boot Application
         run: |
           if [ -f "./mvnw" ]; then
