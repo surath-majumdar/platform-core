@@ -15,3 +15,41 @@ metadata:
 spec:
   type: team
   children: []
+---
+# Owning teams offered by the Spring Boot golden path (template.yaml "owner").
+# Lab: defined here. Enterprise: ingested from GitHub teams / the identity provider.
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: platform-team
+  description: Owns devcenter, golden-path templates and cluster add-ons
+spec:
+  type: team
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: payments-team
+  description: Stream-aligned team - payment services
+spec:
+  type: team
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: checkout-squad
+  description: Stream-aligned team - checkout services
+spec:
+  type: team
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: data-engineering
+  description: Stream-aligned team - data pipelines
+spec:
+  type: team
+  children: []

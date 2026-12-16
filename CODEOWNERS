@@ -1,0 +1,25 @@
+# ------------------------------------------------------------------------------
+# Ownership map for platform-core: decentralized ownership, central guardrails.
+# Each path has exactly one owning team; changes need that team's review.
+#
+# Lab: every role is played by @surath-majumdar. In an organization, replace each
+# owner with the team named in the comment above it (e.g. @smtech-io/platform-team).
+# Governance rules live in a separate repo (platform-governance-policies) with its
+# own CODEOWNERS.
+# ------------------------------------------------------------------------------
+
+# Default: platform-team
+*                                   @surath-majumdar
+
+# platform-team: devcenter (Backstage) and golden-path templates
+/idp/                               @surath-majumdar
+
+# platform-team: GitOps bootstrap and cluster add-ons (Traefik, cert-manager)
+/argocd/                            @surath-majumdar
+
+# observability-team: Prometheus, Grafana and future logging/tracing
+/observability/                     @surath-majumdar
+
+# security-team: certificate authority and issuers
+/platform-config/cert-manager/      @surath-majumdar
+/scripts/bootstrap-local-ca.sh      @surath-majumdar
