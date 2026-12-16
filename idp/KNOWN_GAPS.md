@@ -17,3 +17,4 @@ The gaps below are known and deliberate for a lab at this stage. Each lists the 
 | 7 | Developer portal | Backstage Kubernetes plugin not configured; guest sign-in. | Kubernetes tab per service (OrbStack cluster), GitHub sign-in with owner-based permissions. |
 | 8 | Environments | Dev only. | dev → staging → prod promotion with approval gates. |
 | 9 | Container user | Dockerfile runs as `nobody`, pod spec forces UID 1000. | One consistent non-root UID. |
+| 10 | TLS | HTTPS everywhere outside local runs (devcenter GitHub mode, services, Grafana, Prometheus), signed by a local mkcert CA trusted on this Mac; CA key loaded into the cluster by a bootstrap script. | ClusterIssuer pointing at Let's Encrypt (ACME) or the corporate PKI (e.g. Vault PKI); devcenter deployed in-cluster behind the same ingress. |

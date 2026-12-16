@@ -1,0 +1,48 @@
+# ------------------------------------------------------------------------------
+# Traefik ingress controller (replaces the retired ingress-nginx project).
+# OrbStack exposes LoadBalancer services on the wildcard *.k8s.orb.local,
+# so every Ingress host like <name>.k8s.orb.local reaches Traefik with no
+# /etc/hosts changes. TLS certificates come from cert-manager (see cert-manager.yaml).
+# ------------------------------------------------------------------------------
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: traefik
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  project: default
+  source:
+    repoURL: https://traefik.github.io/charts
+    chart: traefik
+    targetRevision: 41.3.0
+    helm:
+      releaseName: traefik
+      valuesObject:
+        ingressClass:
+          enabled: true
+          isDefaultClass: true
+          name: traefik
+        service:
+          type: LoadBalancer
+        providers:
+          kubernetesIngress:
+            enabled: true
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 300m
+            memory: 256Mi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: traefik
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

@@ -1,0 +1,20 @@
+# ------------------------------------------------------------------------------
+# ClusterIssuer backed by the lab's local CA (created by mkcert on the Mac and
+# trusted in the macOS keychain, so browsers show a valid padlock).
+# Any Ingress annotated with  cert-manager.io/cluster-issuer: smtech-local-ca
+# gets a certificate automatically.
+#
+# Enterprise equivalent: an ACME issuer (Let's Encrypt) or the corporate PKI
+# (e.g. Vault PKI / Venafi) - only this file changes, not the Ingresses.
+# ------------------------------------------------------------------------------
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: smtech-local-ca
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  ca:
+    # Secret in the cert-manager namespace, created by scripts/bootstrap-local-ca.sh
+    secretName: smtech-local-ca

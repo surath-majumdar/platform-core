@@ -1,0 +1,50 @@
+# ------------------------------------------------------------------------------
+# cert-manager: issues TLS certificates for every Ingress automatically.
+# Two sources in one Application so the ClusterIssuer is applied after the
+# cert-manager CRDs exist (sync waves within this app):
+#   1. the cert-manager Helm chart (installs CRDs + controllers)
+#   2. platform-config/cert-manager (ClusterIssuer backed by the local CA)
+# The CA key pair itself is NOT in Git: load it once with scripts/bootstrap-local-ca.sh.
+# ------------------------------------------------------------------------------
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  project: default
+  sources:
+    - repoURL: https://charts.jetstack.io
+      chart: cert-manager
+      targetRevision: v1.21.3
+      helm:
+        releaseName: cert-manager
+        valuesObject:
+          crds:
+            enabled: true
+            keep: true
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+    - repoURL: https://github.com/surath-majumdar/platform-core.git
+      targetRevision: main
+      path: platform-config/cert-manager
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-manager
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 20s
+        factor: 2
+        maxDuration: 3m

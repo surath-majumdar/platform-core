@@ -80,6 +80,9 @@ GitHub Actions executes the delivery pipeline:
 | **3. Rollout to Dev** | `orbstack-runner` | Triggers `kubectl rollout restart` in `<service>-dev`. External Secrets Operator syncs the private GHCR pull secret from Vault, Kubernetes pulls the new image, and Prometheus auto-discovers metrics via the `ServiceMonitor` provisioned by the infra repo (Terraform). Requires the infra repo to have been applied for `dev` first. |
 
 ### Accessing Your Deployed Service in OrbStack
-- **OrbStack DNS:** `http://<service>-svc.<service>-dev.svc.cluster.local:8080/api/hello`
-- **NodePort:** Run `kubectl get svc -n <service>-dev` and open `http://localhost:<NODE_PORT>/api/hello`
-- **Observability:** Open Grafana and filter by namespace `<service>-dev` to inspect live JVM and HTTP metrics.
+- **HTTPS (platform default):** `https://<service>-dev.k8s.orb.local/api/hello`
+  - Provisioned by the infra repo: Traefik ingress + a certificate issued automatically by cert-manager (`smtech-local-ca`). No TLS code or config in the app.
+  - Local runs (`make run-dev`) stay on plain `http://localhost:8080` by design.
+- **Direct NodePort (troubleshooting, plain HTTP):** `kubectl get svc -n <service>-dev`, then `http://localhost:<NODE_PORT>/api/hello`
+- **Observability:** open `https://grafana.k8s.orb.local` and filter by namespace `<service>-dev`, e.g.
+  `sum by (uri, method, status) (http_server_requests_seconds_count{namespace="<service>-dev"})`

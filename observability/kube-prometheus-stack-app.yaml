@@ -1,8 +1,18 @@
+# ------------------------------------------------------------------------------
+# kube-prometheus-stack, managed by GitOps (synced by the 'observability' app in argocd/apps).
+# Grafana and Prometheus are exposed over HTTPS through Traefik, with
+# certificates issued by cert-manager's smtech-local-ca ClusterIssuer:
+#   https://grafana.k8s.orb.local
+#   https://prometheus.k8s.orb.local
+# Owned by the observability domain: everything in this folder is synced from Git.
+# ------------------------------------------------------------------------------
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: kube-prometheus-stack
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
 spec:
   project: default
   source:
@@ -27,7 +37,22 @@ spec:
           enabled: false
 
         prometheus:
+          ingress:
+            enabled: true
+            ingressClassName: traefik
+            annotations:
+              cert-manager.io/cluster-issuer: smtech-local-ca
+            hosts:
+              - prometheus.k8s.orb.local
+            paths:
+              - /
+            pathType: Prefix
+            tls:
+              - secretName: prometheus-tls
+                hosts:
+                  - prometheus.k8s.orb.local
           prometheusSpec:
+            externalUrl: https://prometheus.k8s.orb.local
             retention: 24h
             # Auto-discover ServiceMonitors and PodMonitors from ANY namespace/repo
             serviceMonitorSelectorNilUsesHelmValues: false
@@ -43,6 +68,21 @@ spec:
 
         grafana:
           enabled: true
+          ingress:
+            enabled: true
+            ingressClassName: traefik
+            annotations:
+              cert-manager.io/cluster-issuer: smtech-local-ca
+            hosts:
+              - grafana.k8s.orb.local
+            path: /
+            tls:
+              - secretName: grafana-tls
+                hosts:
+                  - grafana.k8s.orb.local
+          grafana.ini:
+            server:
+              root_url: https://grafana.k8s.orb.local
           resources:
             requests:
               cpu: 50m

@@ -1,0 +1,20 @@
+# ------------------------------------------------------------------------------
+# HTTPS overlay for the "enterprise-like" GitHub mode (./start-backend.sh github).
+#
+# Production-style topology:
+#   browser --https--> Caddy (TLS, mkcert certificate) --http--> backend :7007
+#   The backend's app-backend plugin serves the BUILT frontend, so frontend and
+#   backend share one origin: https://devcenter.localhost
+#
+# Local mode (./start-backend.sh local) does not load this file and stays on
+# http://localhost:3000 (frontend dev server) + http://localhost:7007.
+# ------------------------------------------------------------------------------
+app:
+  baseUrl: https://devcenter.localhost
+
+backend:
+  baseUrl: https://devcenter.localhost
+  listen:
+    port: 7007
+  cors:
+    origin: https://devcenter.localhost

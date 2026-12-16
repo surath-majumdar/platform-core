@@ -144,3 +144,47 @@ resource "kubernetes_manifest" "ghcr_pull_secret" {
     }
   }
 }
+# ------------------------------------------------------------------------------
+# HTTPS endpoint: https://<service>-<environment>.<ingress_domain>
+# Traefik routes the host; cert-manager issues the certificate from the
+# platform ClusterIssuer. Developers write no TLS code or config.
+# ------------------------------------------------------------------------------
+resource "kubernetes_ingress_v1" "app_ingress" {
+  count = var.ingress_enabled ? 1 : 0
+
+  metadata {
+    name      = "${var.service_name}-ingress"
+    namespace = kubernetes_namespace_v1.app_ns.metadata[0].name
+    labels    = local.common_labels
+    annotations = {
+      "cert-manager.io/cluster-issuer" = var.cluster_issuer
+    }
+  }
+
+  spec {
+    ingress_class_name = var.ingress_class
+
+    tls {
+      hosts       = ["${var.service_name}-${var.environment}.${var.ingress_domain}"]
+      secret_name = "${var.service_name}-tls"
+    }
+
+    rule {
+      host = "${var.service_name}-${var.environment}.${var.ingress_domain}"
+      http {
+        path {
+          path      = "/"
+          path_type = "Prefix"
+          backend {
+            service {
+              name = kubernetes_service_v1.app_svc.metadata[0].name
+              port {
+                number = 8080
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+# ------------------------------------------------------------------------------
+# Observability domain (app of apps).
+# platform-root-app -> this app -> every manifest in platform-core/observability/
+# Keeps observability in its own folder (own ownership via CODEOWNERS) while
+# still being fully GitOps-managed: add Loki, Tempo, dashboards etc. there and
+# they sync automatically.
+# ------------------------------------------------------------------------------
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: observability
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/surath-majumdar/platform-core.git
+    targetRevision: main
+    path: observability
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

@@ -1,0 +1,11 @@
+# TLS termination for devcenter in GitHub mode (started by ./start-backend.sh github).
+# Certificate: issued by the local mkcert CA (trusted in the macOS keychain).
+{
+	admin off
+	auto_https disable_redirects
+}
+
+devcenter.localhost {
+	tls {$DEVCENTER_TLS_CERT} {$DEVCENTER_TLS_KEY}
+	reverse_proxy localhost:7007
+}
