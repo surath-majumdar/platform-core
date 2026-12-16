@@ -165,6 +165,8 @@ spec:
         # Update owner to smtech-io if platform-core lives in the org instead of your personal account
         repoUrl: "github.com?owner=surath-majumdar&repo=platform-core"
         branchName: "argocd/register-${{ parameters.name }}"
+        # Re-running the template for the same service name updates the open PR instead of failing
+        update: true
         title: "feat(argocd): register ${{ parameters.name }} application"
         description: |
           Automated GitOps registration from Backstage `spring-boot-dual-repo`.
