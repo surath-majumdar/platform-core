@@ -76,8 +76,8 @@ GitHub Actions executes the delivery pipeline:
 | Stage | Runner | What Happens |
 |---|---|---|
 | **1. Governance & Build** | `orbstack-runner` | Authenticates to HashiCorp Vault via OIDC, mints a short-lived GitHub App token, runs Gitleaks, pulls centralized OPA/Rego policies (`platform-governance-policies`) via Conftest, checks every endpoint has a test, sets up JDK 21, and runs Maven tests. |
-| **2. Publish Image** | `ubuntu-latest` | Compiles natively (`--platform=$BUILDPLATFORM`), builds a hardened non-root `linux/arm64` runtime image with GHA layer caching, and pushes `:latest` and `:<git-sha>` to private GHCR. |
-| **3. Rollout to Dev** | `orbstack-runner` | Triggers `kubectl rollout restart` in `<service>-dev`. External Secrets Operator syncs the private GHCR pull secret from Vault, Kubernetes pulls the new image, and Prometheus auto-discovers metrics via `ServiceMonitor`. |
+| **2. Publish Image** | `ubuntu-latest` | Downloads the JAR built and tested in Stage 1 (built once, never rebuilt), packages it into a hardened non-root `eclipse-temurin:21-jre-alpine` image for `linux/arm64`, and pushes `:latest` and `:<git-sha>` to private GHCR. |
+| **3. Rollout to Dev** | `orbstack-runner` | Triggers `kubectl rollout restart` in `<service>-dev`. External Secrets Operator syncs the private GHCR pull secret from Vault, Kubernetes pulls the new image, and Prometheus auto-discovers metrics via the `ServiceMonitor` provisioned by the infra repo (Terraform). Requires the infra repo to have been applied for `dev` first. |
 
 ### Accessing Your Deployed Service in OrbStack
 - **OrbStack DNS:** `http://<service>-svc.<service>-dev.svc.cluster.local:8080/api/hello`
