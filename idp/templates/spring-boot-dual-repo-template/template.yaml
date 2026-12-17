@@ -48,7 +48,7 @@ spec:
             - group:default/checkout-squad
             - group:default/data-engineering
           enumNames:
-            - Payments Team
+            - Payments Team 
             - Platform Engineering
             - Security & Governance
             - Checkout Squad
@@ -199,3 +199,5 @@ spec:
       - title: Open in Catalog
         icon: catalog
         entityRef: ${{ steps['register'].output.entityRef }}
+
+
