@@ -182,25 +182,17 @@ scaffolder:
   # see https://backstage.io/docs/features/software-templates/configuration for software template options
 
 catalog:
+  # Remove entities whose source location is gone (e.g. sample data, deleted files)
+  orphanStrategy: delete
   import:
     entityFilename: catalog-info.yaml
     pullRequestBranchName: backstage-integration
   rules:
     - allow: [Component, System, API, Resource, Location]
   locations:
-    # Local example data, file locations are relative to the backend process, typically `packages/backend`
+    # Organization: users and owning teams
     - type: file
-      target: ../../examples/entities.yaml
-
-    # Local example template
-    - type: file
-      target: ../../examples/template/template.yaml
-      rules:
-        - allow: [Template]
-
-    # Local example organizational data
-    - type: file
-      target: ../../examples/org.yaml
+      target: ../../catalog/org.yaml
       rules:
         - allow: [User, Group]
 
@@ -213,6 +205,10 @@ catalog:
         - allow: [Template]
     - type: url
       target: https://github.com/surath-majumdar/platform-core/blob/main/idp/templates/spring-boot-dual-repo-template/template.yaml
+      rules:
+        - allow: [Template]
+    - type: url
+      target: https://github.com/surath-majumdar/platform-core/blob/main/idp/templates/data-provisioning-template/template.yaml
       rules:
         - allow: [Template]
 

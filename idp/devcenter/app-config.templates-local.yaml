@@ -11,15 +11,7 @@
 catalog:
   locations:
     - type: file
-      target: ../../examples/entities.yaml
-
-    - type: file
-      target: ../../examples/template/template.yaml
-      rules:
-        - allow: [Template]
-
-    - type: file
-      target: ../../examples/org.yaml
+      target: ../../catalog/org.yaml
       rules:
         - allow: [User, Group]
 
@@ -30,5 +22,10 @@ catalog:
 
     - type: file
       target: ../../../templates/spring-boot-dual-repo-template/template.yaml
+      rules:
+        - allow: [Template]
+
+    - type: file
+      target: ../../../templates/data-provisioning-template/template.yaml
       rules:
         - allow: [Template]
