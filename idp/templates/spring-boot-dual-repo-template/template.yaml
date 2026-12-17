@@ -43,12 +43,12 @@ spec:
           default: group:default/payments-team
           enum:
             - group:default/payments-team
-            - group:default/platform-engineering
+            - group:default/platform-team
             - group:default/security-governance
             - group:default/checkout-squad
             - group:default/data-engineering
           enumNames:
-            - Payments Team 
+            - Payments Team
             - Platform Engineering
             - Security & Governance
             - Checkout Squad

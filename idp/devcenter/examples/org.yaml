@@ -53,3 +53,12 @@ metadata:
 spec:
   type: team
   children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: security-governance
+  description: Owns policy-as-code rules, certificate authority and security standards
+spec:
+  type: team
+  children: []
