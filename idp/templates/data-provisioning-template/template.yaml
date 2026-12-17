@@ -1,0 +1,132 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: uat-data-provisioning
+  title: UAT Data Provisioning (Preview)
+  description: >-
+    Request a masked, policy-compliant dataset for a non-production environment.
+    Preview: captures and validates the request; automated provisioning is on the roadmap.
+  tags:
+    - data
+    - uat
+    - governance
+    - preview
+spec:
+  # Owned by the data team, not the platform team: each golden path has one owning team.
+  owner: data-engineering
+  type: data
+
+  parameters:
+    - title: Dataset request
+      required:
+        - datasetName
+        - owner
+        - costCenter
+      properties:
+        datasetName:
+          title: Dataset Name
+          type: string
+          pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+          description: Lowercase alphanumeric with hyphens (e.g., customer-orders)
+          ui:autofocus: true
+        purpose:
+          title: Purpose
+          type: string
+          default: Regression testing in UAT
+        owner:
+          title: Requesting Team
+          type: string
+          default: group:default/payments-team
+          enum:
+            - group:default/payments-team
+            - group:default/platform-team
+            - group:default/security-governance
+            - group:default/checkout-squad
+            - group:default/data-engineering
+          enumNames:
+            - Payments Team
+            - Platform Engineering
+            - Security & Governance
+            - Checkout Squad
+            - Data Engineering
+        costCenter:
+          title: FinOps Cost Center
+          type: string
+          default: CC-1001
+          pattern: '^CC-[0-9]{4}$'
+          description: Required format CC-XXXX (same FinOps rule as every golden path)
+
+    - title: Data handling guardrails
+      required:
+        - source
+        - targetEnvironment
+        - masking
+      properties:
+        source:
+          title: Data Source
+          type: string
+          default: prod-snapshot
+          enum: [prod-snapshot, synthetic]
+          enumNames: [Production snapshot (masked), Synthetic data]
+        targetEnvironment:
+          title: Target Environment
+          type: string
+          default: uat
+          enum: [uat, dev]
+          enumNames: [UAT, Dev]
+        masking:
+          title: PII Handling
+          type: string
+          default: mask-pii
+          enum: [mask-pii, tokenize-pii, synthetic-only]
+          enumNames: [Mask PII, Tokenize PII, Synthetic only (no PII)]
+          description: Unmasked production data never leaves production.
+        refresh:
+          title: Refresh Schedule
+          type: string
+          default: one-time
+          enum: [one-time, weekly, monthly]
+          enumNames: [One-time, Weekly, Monthly]
+        retentionDays:
+          title: Retention (days)
+          type: integer
+          default: 30
+          minimum: 1
+          maximum: 90
+          description: Data is deleted automatically after this period (maximum 90 days).
+
+  steps:
+    - id: render-request
+      name: Render Data Provisioning Request
+      action: fetch:template
+      input:
+        url: ./skeleton
+        targetPath: ./request
+        values:
+          datasetName: ${{ parameters.datasetName }}
+          purpose: ${{ parameters.purpose }}
+          owner: ${{ parameters.owner }}
+          costCenter: ${{ parameters.costCenter }}
+          source: ${{ parameters.source }}
+          targetEnvironment: ${{ parameters.targetEnvironment }}
+          masking: ${{ parameters.masking }}
+          refresh: ${{ parameters.refresh }}
+          retentionDays: ${{ parameters.retentionDays }}
+
+    - id: show-request
+      name: Validate and Record Request (Preview)
+      action: debug:log
+      input:
+        message: >-
+          Preview template: request for ${{ parameters.datasetName }} rendered and validated.
+          No data was copied. Next phase: policy check, masking job and provisioning to ${{ parameters.targetEnvironment }}.
+        listWorkspace: with-contents
+
+  output:
+    text:
+      - title: Request captured (Preview)
+        content: |
+          **${{ parameters.datasetName }}** → `${{ parameters.targetEnvironment }}` · PII: `${{ parameters.masking }}` · retention ${{ parameters.retentionDays }} days · ${{ parameters.costCenter }}
+
+          This golden path is in preview and owned by **Data Engineering**. No data was copied.
+          Roadmap: OPA policy check (no unmasked PII outside production), masking job, provisioning and automatic expiry.

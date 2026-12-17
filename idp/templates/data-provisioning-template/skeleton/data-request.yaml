@@ -1,0 +1,14 @@
+apiVersion: data.smtech.io/v1alpha1
+kind: DataProvisioningRequest
+metadata:
+  name: ${{ values.datasetName }}
+  labels:
+    owner: ${{ values.owner | replace("group:default/", "") }}
+    cost-center: ${{ values.costCenter }}
+spec:
+  purpose: "${{ values.purpose }}"
+  source: ${{ values.source }}
+  targetEnvironment: ${{ values.targetEnvironment }}
+  piiHandling: ${{ values.masking }}
+  refresh: ${{ values.refresh }}
+  retentionDays: ${{ values.retentionDays }}
