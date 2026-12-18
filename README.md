@@ -76,9 +76,10 @@ Short records of why the platform is built this way: [`docs/adr`](docs/adr).
 1. [One golden path before many](docs/adr/0001-one-golden-path-first.md)
 2. [Governance rules in a separate repo, pulled at run time](docs/adr/0002-governance-as-separate-repo.md)
 3. [Decentralized ownership, central guardrails](docs/adr/0003-decentralized-ownership.md)
-4. [Local checks for feedback, CI for enforcement](docs/adr/0004-local-feedback-ci-enforcement.md)
-5. [Deterministic baseline tests instead of AI-generated tests](docs/adr/0005-deterministic-baseline-tests.md)
+4. [Developer experience: fast feedback locally, enforcement in CI](docs/adr/0004-local-feedback-ci-enforcement.md)
+5. [Built-in test automation with deterministic baseline tests](docs/adr/0005-deterministic-baseline-tests.md)
 6. [HTTPS by default with Traefik and cert-manager](docs/adr/0006-https-by-default.md)
+7. [Observability built in, not bolted on](docs/adr/0007-observability-built-in.md)
 
 ## Known gaps and roadmap
 

@@ -1,12 +1,12 @@
-# 0005. Deterministic baseline tests instead of AI-generated tests
+# 0005. Built-in test automation with deterministic baseline tests
 
 **Status:** Accepted, December 2026
 
 ## Context
-The goal was that every new endpoint has a test without relying on developer discipline. AI assistants (Copilot, Claude) can write tests, but only when asked, their output varies between runs, and it needs review. A governance gate needs a result that is the same every time.
+The goal was that every new endpoint has a test, and that tests run automatically, without relying on developer discipline. A governance gate needs a result that is the same every time. AI assistants (Copilot, Claude) can write tests, but only when asked, their output varies between runs, and it needs review, so they were not chosen as the mechanism.
 
 ## Decision
-A platform script (`gen-endpoint-tests.sh`) scans for GET endpoints and writes a baseline test for each one without a test: HTTP 200, JSON, and the governance fields (`service`, `costCenter` in `CC-XXXX` format, `status`). Existing tests are never overwritten. A `--check` mode fails locally and in CI if any endpoint has no test. AI assistants extend the baseline with business assertions, guided by a rules file shipped with the template (`.github/copilot-instructions.md`).
+A platform script (`gen-endpoint-tests.sh`) scans for GET endpoints and writes a baseline test for each one without a test: HTTP 200, JSON, and the governance fields (`service`, `costCenter` in `CC-XXXX` format, `status`). Existing tests are never overwritten. `make run-test` runs the whole suite. A `--check` mode fails locally and in CI if any endpoint has no test. Developers add business assertions on top; the template ships a rules file (`.github/copilot-instructions.md`) for teams that use an AI assistant to do so.
 
 ## Consequences
 - Every GET endpoint has a test from the moment it exists; the gate is predictable and free to run.
