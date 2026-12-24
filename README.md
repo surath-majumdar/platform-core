@@ -2,9 +2,9 @@
 
 > **Platform engineers build and test templates locally; developers self-serve from a shared, governed portal; the same checks run locally for fast feedback and again in CI for enforcement and audit; and every service lands in dev with HTTPS and monitoring, without writing any of that themselves.**
 
-DevCenter is a Backstage-based internal developer platform built around **one golden path done properly**: a governed Spring Boot microservice. It runs end to end in a home lab (OrbStack Kubernetes on a MacBook) and is designed the way an enterprise platform team would run it. New golden paths are added as adoption grows; each follows the same pattern.
+DevCenter is a Backstage-based internal developer platform built around **one golden path done properly**: a governed Spring Boot microservice. It runs end to end on a local Kubernetes cluster (OrbStack) and is designed the way an enterprise platform team would run it. New golden paths are added as adoption grows; each follows the same pattern.
 
-**Demo video (5 min):** _link coming soon_ · **Version:** v0.4.0 (December 2026) · **Author:** Surath Majumdar, Senior Platform Engineer
+**[Demo video](https://surath-majumdar.github.io/projects/devcenter/). **Version:** v0.4.0 (December 2026) · **Author:** Surath Majumdar, Senior Platform Engineer
 
 ---
 
