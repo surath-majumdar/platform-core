@@ -4,7 +4,7 @@
 
 DevCenter is a Backstage-based internal developer platform built around **one golden path done properly**: a governed Spring Boot microservice. It runs end to end on a local Kubernetes cluster (OrbStack) and is designed the way an enterprise platform team would run it. New golden paths are added as adoption grows; each follows the same pattern.
 
-**[Demo video](https://surath-majumdar.github.io/projects/devcenter/). **Version:** v0.4.0 (December 2026) · **Author:** Surath Majumdar, Senior Platform Engineer
+**[Demo video](https://surath-majumdar.github.io/projects/devcenter/)** · **Version:** v0.4.0 (December 2026) · **Author:** Surath Majumdar, Senior Platform Engineer
 
 ---
 
